@@ -152,7 +152,7 @@
   .vslpage .vsl__done { max-width: 34rem; margin-top: 0; }
   .vslpage .vsl__done[hidden] { display: none; }
 
-  .vslpage .vsl__close { display: grid; justify-items: center; gap: var(--space-md); margin-top: var(--space-lg); }
+  .vslpage .vsl__title { display: grid; justify-items: center; gap: var(--space-md); }
   .vslpage .vsl__h {
     font-family: var(--font-display);
     font-weight: 800;
@@ -180,6 +180,8 @@
   }
 
   .vslpage .vsl__wins { padding: var(--space-md) 0 var(--space-2xl); overflow: hidden; }
+  /* 34 cards, twice the 17 that the 90s default was timed for: same speed. */
+  .vslpage .vsl__wins { --marquee: 180s; }
 
   /* Room for the sticky bar, so it never sits over the footer links. */
   .vslpage .footer { padding-bottom: calc(var(--space-xl) + 5.5rem); }
@@ -189,7 +191,6 @@
     .vslpage .vsl { padding-top: var(--space-md); gap: var(--space-md); }
     .vslpage .vsl__hook { font-size: var(--text-base); }
     .vslpage .vsl .cta { width: 100%; max-width: 22rem; }
-    .vslpage .vsl__close { margin-top: var(--space-sm); }
     .vslpage .vsl__h { font-size: clamp(1.75rem, 8vw, 2.4rem); }
     .vslpage .vsl__lede { font-size: var(--text-md); max-width: 36ch; }
     .vslpage .vsl__wins { padding-bottom: var(--space-xl); }
@@ -219,9 +220,10 @@
     <header class="vsl">
       <div class="stage__spotlight" aria-hidden="true"></div>
 
-      <p class="vsl__hook rise">
-        <span class="vsl__arrow" aria-hidden="true">↓</span>How SPRK members stopped posting into the void<span class="vsl__arrow" aria-hidden="true">↓</span>
-      </p>
+      <div class="vsl__title rise">
+        <h1 class="vsl__h">Get inside the <em>Performance Marketing</em> industry.</h1>
+        <p class="vsl__lede">SPRK Network hands you the offers, the angles and the playbook.</p>
+      </div>
 
       <!-- ── VSL (Vidalytics) ── -->
       <div class="vsl__player rise d1">
@@ -238,7 +240,7 @@
            popup for every a[data-typeform] and builds its hidden fields. The
            href is only the fallback for when the Typeform SDK cannot load. -->
       <div class="vsl__actions rise d2" id="vsl-actions">
-        <a class="cta cta--glow cta--lg" data-typeform data-cta="slp_hero" href="https://form.typeform.com/to/csiL88ZN">
+        <a class="cta cta--glow cta--lg" data-typeform data-cta="slp_hero" href="https://form.typeform.com/to/Z4tVuE1O">
           <span class="cta__label">Get Started</span>
           <span class="cta__arrow" aria-hidden="true">→</span>
         </a>
@@ -268,33 +270,49 @@
         </div>
       </div>
 
-      <div class="vsl__close rise d3">
-        <h1 class="vsl__h">Get inside the <em>Performance Marketing</em> industry.</h1>
-        <p class="vsl__lede">SPRK Network hands you the offers, the angles and the playbook.</p>
-      </div>
+      <p class="vsl__hook rise d3">
+        <span class="vsl__arrow" aria-hidden="true">↓</span>Judge us on our losers... because we have none<span class="vsl__arrow" aria-hidden="true">↓</span>
+      </p>
     </header>
 
     <!-- ─── member wins ────────────────────────────────────────── -->
     <section class="vsl__wins" aria-label="Member wins">
       <div class="wins__marquee">
         <div class="wins__track" id="wins-track">
-          <div class="win-card"><img src="/images/wins/win-01.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-02.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-03.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-04.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-05.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-06.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-07.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-08.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-09.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-10.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-11.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-12.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-13.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-14.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-15.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-16.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
-          <div class="win-card"><img src="/images/wins/win-17.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-01.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-02.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-03.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-04.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-05.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-06.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-07.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-08.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-09.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-10.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-11.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-12.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-13.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-14.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-15.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-16.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-17.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-18.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-19.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-20.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-21.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-22.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-23.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-24.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-25.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-26.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-27.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-28.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-29.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-30.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-31.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-32.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-33.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-34.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
         </div>
       </div>
     </section>
@@ -330,7 +348,7 @@
 
   <!-- ─── sticky CTA · once the hero button is scrolled past ──── -->
   <div class="stickybar" data-state="hidden" aria-hidden="true">
-    <a class="cta cta--glow" data-typeform data-cta="slp_sticky" href="https://form.typeform.com/to/csiL88ZN" tabindex="-1">
+    <a class="cta cta--glow" data-typeform data-cta="slp_sticky" href="https://form.typeform.com/to/Z4tVuE1O" tabindex="-1">
       <span class="cta__label">Get Started</span>
       <span class="cta__arrow" aria-hidden="true">→</span>
     </a>
@@ -353,7 +371,7 @@
   (function () {
     'use strict';
 
-    var FORM_ID     = 'csiL88ZN';
+    var FORM_ID     = 'Z4tVuE1O';
     var TYPEFORM    = 'https://form.typeform.com/to/' + FORM_ID;
     var STORE       = 'sprk_attr';
     // Same permanent invite as /form. Empty = every Discord element stays hidden.
@@ -383,6 +401,22 @@
     // ── 2 · One event_id per visit, stable across reloads ────────────
     attr.event_id = saved.event_id ||
       ('lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+
+    // ── 2b · One lead_id per browser, kept across visits ─────────────
+    //    Fills the form's lead_id hidden field so a lead can be tied back to
+    //    its visits. Never read from the URL: a shared link would hand every
+    //    visitor the same id.
+    var LEAD_KEY = 'sprk_lead_id';
+    var LEAD_RE  = /^[A-Za-z0-9_-]{8,64}$/;
+    var leadId   = '';
+    try { leadId = localStorage.getItem(LEAD_KEY) || ''; } catch (e) {}
+    if (!LEAD_RE.test(leadId)) {
+      leadId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : 'lid_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+    }
+    try { localStorage.setItem(LEAD_KEY, leadId); } catch (e) {}
+    attr.lead_id = leadId;
 
     try { sessionStorage.setItem(STORE, JSON.stringify(attr)); } catch (e) {}
 
@@ -677,7 +711,7 @@
           'color:#E5D19A;font:11px/1.5 ui-monospace,SFMono-Regular,monospace';
         var EXPECTED = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
                         'campaign_id','adset_id','ad_id','fbclid','fbp','fbc',
-                        'event_id','cta_source'];
+                        'event_id','cta_source','lead_id'];
         function render() {
           var data = buildHidden('debug');
           var tailOk = data.fbc && data.fbclid &&
