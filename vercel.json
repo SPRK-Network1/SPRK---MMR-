@@ -2,7 +2,13 @@
   "rewrites": [
     { "source": "/welcome-:name", "destination": "/welcome/index.html" },
     { "source": "/welcome-:name/", "destination": "/welcome/index.html" },
-    { "source": "/one-dollar-offer-:name", "destination": "/one-dollar-offer/index.html" },
-    { "source": "/one-dollar-offer-:name/", "destination": "/one-dollar-offer/index.html" }
+    { "source": "/special-:name", "destination": "/special/index.html" },
+    { "source": "/special-:name/", "destination": "/special/index.html" },
+    { "source": "/Special-:name", "destination": "/special/index.html" },
+    { "source": "/Special-:name/", "destination": "/special/index.html" },
+    { "source": "/one-dollar-offer", "destination": "/special/index.html" },
+    { "source": "/one-dollar-offer/", "destination": "/special/index.html" },
+    { "source": "/one-dollar-offer-:name", "destination": "/special/index.html" },
+    { "source": "/one-dollar-offer-:name/", "destination": "/special/index.html" }
   ]
 }

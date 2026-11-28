@@ -18,8 +18,9 @@
        Never a search result. -->
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- Absolute paths throughout: this page is served at /one-dollar-offer/
-       and at /one-dollar-offer-<name>, so a relative path would 404. -->
+  <!-- Absolute paths throughout: this page is served at /special/ and at
+       /special-<name> (and the first links, /one-dollar-offer-<name>), so a
+       relative path would 404. -->
   <link rel="icon" href="/images/Sprknetwork.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -34,13 +35,14 @@
   <script>document.documentElement.classList.add('js');</script>
 
   <!-- ═══ Read the name, then scrub it, BEFORE the pixel loads ═══
-       Same contract as /welcome. Two link shapes carry the lead's first name:
-         /one-dollar-offer-john   (vercel.json rewrites /one-dollar-offer-* here)
-         /one-dollar-offer?n=John
-       fbevents.js sends the full document location on every event, so either
-       shape would send the lead's first name to Meta. The name is read here,
-       the address becomes plain /one-dollar-offer/, and only then does the
-       pixel run. Must stay above the pixel block and inside <head>.
+       Same contract as /welcome. These link shapes carry the lead's first name:
+         /special-john, /Special-John   (vercel.json rewrites both here)
+         /one-dollar-offer-john         (the first links, Nov 28; still served)
+         /special?n=John
+       fbevents.js sends the full document location on every event, so any
+       of them would send the lead's first name to Meta. The name is read here,
+       the address becomes plain /special/, and only then does the pixel run.
+       Must stay above the pixel block and inside <head>.
 
        The name is kept in sessionStorage (this tab only, never sent
        anywhere), so a reload still shows it. -->
@@ -48,7 +50,7 @@
   window.__sprkName = '';
   try {
     var _raw = '', _p = new URLSearchParams(window.location.search);
-    var _m = window.location.pathname.match(/^\/one-dollar-offer-([^\/]+)\/?$/i);
+    var _m = window.location.pathname.match(/^\/(?:special|one-dollar-offer)-([^\/]+)\/?$/i);
     if (_m) {
       try { _raw = decodeURIComponent(_m[1]); } catch (e) { _raw = ''; }
       _raw = _raw.replace(/[_+]/g, ' ');
@@ -59,7 +61,7 @@
     if ((_m || _hadN) && window.history && history.replaceState) {
       var _q = _p.toString();
       history.replaceState(null, '',
-        (_m ? '/one-dollar-offer/' : window.location.pathname) + (_q ? '?' + _q : '') + window.location.hash);
+        (_m ? '/special/' : window.location.pathname) + (_q ? '?' + _q : '') + window.location.hash);
     }
     if (_raw) {
       try { sessionStorage.setItem('sprk_dq_name', _raw); } catch (e) {}
