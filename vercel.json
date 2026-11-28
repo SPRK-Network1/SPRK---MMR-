@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/welcome-:name", "destination": "/welcome/index.html" },
-    { "source": "/welcome-:name/", "destination": "/welcome/index.html" }
+    { "source": "/welcome-:name/", "destination": "/welcome/index.html" },
+    { "source": "/one-dollar-offer-:name", "destination": "/one-dollar-offer/index.html" },
+    { "source": "/one-dollar-offer-:name/", "destination": "/one-dollar-offer/index.html" }
   ]
 }

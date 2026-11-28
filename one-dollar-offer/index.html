@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- First, before any request leaves the page: the address can carry the
+       lead's first name until the script below rewrites it, and the fonts
+       stylesheet is fetched before that. Cross-origin requests send only
+       the origin, even on old browsers whose default sent the full URL. -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <title>Your one-time promo — SPRK Network</title>
+  <meta name="description" content="Your one-time SPRK Network promo. Watch the video, then claim it." />
+  <meta name="theme-color" content="#0B0F14" />
+
+  <!-- DQ flow: the one-dollar offer (SPRK VIP on Whop) for leads who did not
+       qualify for the main program. Reached only from a link the team sends.
+       Never a search result. -->
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Absolute paths throughout: this page is served at /one-dollar-offer/
+       and at /one-dollar-offer-<name>, so a relative path would 404. -->
+  <link rel="icon" href="/images/Sprknetwork.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://fast.vidalytics.com" />
+  <link rel="preconnect" href="https://connect.facebook.net" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/tokens.css" />
+  <link rel="stylesheet" href="/styles.css" />
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- ═══ Read the name, then scrub it, BEFORE the pixel loads ═══
+       Same contract as /welcome. Two link shapes carry the lead's first name:
+         /one-dollar-offer-john   (vercel.json rewrites /one-dollar-offer-* here)
+         /one-dollar-offer?n=John
+       fbevents.js sends the full document location on every event, so either
+       shape would send the lead's first name to Meta. The name is read here,
+       the address becomes plain /one-dollar-offer/, and only then does the
+       pixel run. Must stay above the pixel block and inside <head>.
+
+       The name is kept in sessionStorage (this tab only, never sent
+       anywhere), so a reload still shows it. -->
+  <script>
+  window.__sprkName = '';
+  try {
+    var _raw = '', _p = new URLSearchParams(window.location.search);
+    var _m = window.location.pathname.match(/^\/one-dollar-offer-([^\/]+)\/?$/i);
+    if (_m) {
+      try { _raw = decodeURIComponent(_m[1]); } catch (e) { _raw = ''; }
+      _raw = _raw.replace(/[_+]/g, ' ');
+    }
+    if (!_raw) _raw = _p.get('n') || '';
+    var _hadN = _p.has('n');
+    _p.delete('n');
+    if ((_m || _hadN) && window.history && history.replaceState) {
+      var _q = _p.toString();
+      history.replaceState(null, '',
+        (_m ? '/one-dollar-offer/' : window.location.pathname) + (_q ? '?' + _q : '') + window.location.hash);
+    }
+    if (_raw) {
+      try { sessionStorage.setItem('sprk_dq_name', _raw); } catch (e) {}
+    } else {
+      try { _raw = sessionStorage.getItem('sprk_dq_name') || ''; } catch (e) {}
+    }
+    window.__sprkName = _raw;
+  } catch (e) { window.__sprkName = ''; }
+  </script>
+
+  <!-- ═══ Meta Pixel ═══════════════════════════════════════════
+       PageView only, no custom events. On localhost it is a console stub,
+       so review loads never land in dataset 1746915513340219. -->
+  <script>
+  window.__sprkLocal = location.protocol === 'file:' ||
+    /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) ||
+    /\.local$/.test(location.hostname);
+  if (window.__sprkLocal) {
+    window.fbq = function () {
+      try { console.info('[pixel stub]', Array.prototype.slice.call(arguments)); } catch (e) {}
+    };
+  } else {
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    /* MUST precede init. With autoConfig on, the pixel also reports button
+       clicks with the button's text, and the button here reads "Claim one
+       time promo, <name>": that would put the name back on the wire. Safe
+       to turn off here: autoConfig's other job is scraping form fields, and
+       this page has no form. Same setting as /welcome. */
+    fbq('set', 'autoConfig', false, '1746915513340219');
+
+    fbq('init', '1746915513340219');
+  }
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1746915513340219&ev=PageView&noscript=1" alt="" /></noscript>
+  <!-- ═══ End Meta Pixel ═══════════════════════════════════════ -->
+
+  <!-- ═══ VSL autoplay · held on localhost only ════════════════
+       Same as /slp: on localhost the player's own play attempts are paused
+       until someone clicks the video itself; ?play=1 turns the hold off.
+       The live site autoplays as normal. -->
+  <script>
+  (function () {
+    if (!window.__sprkLocal || /[?&]play=1\b/.test(location.search)) return;
+    function hold(evt) {
+      var el = evt.target;
+      if (el && typeof el.pause === 'function') el.pause();
+    }
+    function release(evt) {
+      var t = evt.target;
+      if (!t || !t.closest || !t.closest('.frame')) return;
+      document.removeEventListener('play', hold, true);
+      document.removeEventListener('pointerdown', release, true);
+    }
+    document.addEventListener('play', hold, true);
+    document.addEventListener('pointerdown', release, true);
+  }());
+  </script>
+
+  <style>
+  /* ── /one-dollar-offer only. Every selector is scoped to .dqpage so the
+     shared stylesheet, and every other page that loads it, is untouched.
+     Layout is /slp's; the heading is /welcome's (white, bold gold
+     "SPRK Network"). ── */
+
+  .dqpage .dq__masthead {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-lg) var(--page-gutter) 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-md);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--color-ink);
+  }
+  .dqpage .dq__masthead img { width: 24px; height: 24px; object-fit: contain; }
+  .dqpage .dq__masthead em { font-style: normal; color: var(--color-accent); }
+
+  .dqpage .dq {
+    position: relative;
+    isolation: isolate;
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: var(--space-lg) var(--page-gutter) var(--space-xl);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-lg);
+    text-align: center;
+  }
+
+  .dqpage .dq__title { display: grid; justify-items: center; gap: var(--space-md); }
+  .dqpage .dq__h {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    max-width: 18ch;
+    color: #fff;
+    text-wrap: balance;
+  }
+  .dqpage .dq__h em {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 800;
+    font-size: 1em;
+    letter-spacing: inherit;
+    color: var(--color-accent);
+  }
+  .dqpage .dq__greeting,
+  .dqpage .dq__line2 { display: block; }
+  /* A long unbroken name would widen the grid column and push the video off
+     a 320px screen (the /welcome bug). Break the word instead. */
+  .dqpage .dq__greeting { overflow-wrap: anywhere; }
+
+  .dqpage .dq__lede {
+    max-width: 42ch;
+    color: var(--color-ink-2);
+    font-size: clamp(1.0625rem, 2.4vw, 1.25rem);
+    line-height: var(--leading-body);
+    text-wrap: balance;
+  }
+
+  .dqpage .dq__player { width: 100%; display: grid; justify-items: center; }
+  .dqpage .dq__player .frame { margin-top: 0; }
+
+  .dqpage .dq__actions { width: 100%; display: grid; justify-items: center; }
+
+  /* .cta never wraps, but this label carries a name of up to 28 letters.
+     Let it wrap so the button never runs past a small screen. */
+  .dqpage .dq__cta { max-width: 100%; white-space: normal; text-align: center; }
+  .dqpage .dq__cta .cta__label { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+
+  .dqpage .dq__hook {
+    max-width: 46ch;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .dqpage .dq__hook .dq__arrow { margin-inline: 0.4em; color: var(--color-accent); }
+
+  /* 34 cards, as on /slp: same speed. */
+  .dqpage .dq__wins { padding: var(--space-md) 0 var(--space-2xl); overflow: hidden; --marquee: 180s; }
+
+  /* Room for the sticky bar, so it never sits over the footer links. */
+  .dqpage .footer { padding-bottom: calc(var(--space-xl) + 5.5rem); }
+
+  @media (max-width: 60rem) {
+    .dqpage .dq__masthead { padding-top: var(--space-md); font-size: var(--text-base); }
+    .dqpage .dq { padding-top: var(--space-md); gap: var(--space-md); }
+    .dqpage .dq__h { font-size: clamp(1.6rem, 7.6vw, 2.3rem); }
+    .dqpage .dq__lede { font-size: var(--text-md); max-width: 36ch; }
+    .dqpage .dq__hook { font-size: var(--text-base); }
+    .dqpage .dq .cta { width: 100%; max-width: 22rem; }
+    /* A step smaller than .cta--lg, so "Claim one time promo, <name>" fits
+       on one line for most first names on a 375px phone. */
+    .dqpage .dq .cta--lg { padding: var(--space-md) var(--space-lg); font-size: var(--text-md); }
+    .dqpage .stickybar .cta { padding-inline: var(--space-lg); }
+    .dqpage .dq__wins { padding-bottom: var(--space-xl); }
+  }
+  </style>
+</head>
+<!-- lp-hero: the homepage's restyle of the Vidalytics unmute prompt is keyed
+     to it (styles.css .lp-hero .AutoPlayBox__*), as on /slp. -->
+<body class="dqpage lp-hero">
+  <div class="ambient" aria-hidden="true">
+    <div class="bloom bloom--1"></div>
+    <div class="bloom bloom--2"></div>
+    <div class="grid-lines"></div>
+    <div class="grain"></div>
+  </div>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ─── masthead ───────────────────────────────────────────── -->
+  <div class="dq__masthead">
+    <img src="/images/Sprknetwork.png" alt="" />
+    <span>SPRK <em>Network</em></span>
+  </div>
+
+  <main id="main">
+    <header class="dq">
+      <div class="stage__spotlight" aria-hidden="true"></div>
+
+      <!-- The greeting is filled in by script only when there is a name, so
+           with none the heading reads "Welcome to SPRK Network". -->
+      <div class="dq__title rise">
+        <h1 class="dq__h">
+          <span class="dq__greeting" id="dq-greeting">Welcome</span>
+          <span class="dq__line2">to <em>SPRK Network</em></span>
+        </h1>
+        <p class="dq__lede">SPRK Network hands you the offers, the angles and the playbook.</p>
+      </div>
+
+      <!-- ── VSL (Vidalytics): the same video as /slp ── -->
+      <div class="dq__player rise d1">
+        <div class="frame">
+          <div class="frame__inner">
+            <div id="vidalytics_embed_Q_oHPhpvxpWzBtUf" style="width: 100%; position:relative; padding-top: 56.25%;"></div>
+            <script type="text/javascript">(function (v, i, d, a, l, y, t, c, s) {    y='_'+d.toLowerCase();c=d+'L';if(!v[d]){v[d]={};}if(!v[c]){v[c]={};}if(!v[y]){v[y]={};}var vl='Loader',vli=v[y][vl],vsl=v[c][vl + 'Script'],vlf=v[c][vl + 'Loaded'],ve='Embed';    if (!vsl){vsl=function(u,cb){        if(t){cb();return;}s=i.createElement("script");s.type="text/javascript";s.async=1;s.src=u;        if(s.readyState){s.onreadystatechange=function(){if(s.readyState==="loaded"||s.readyState=="complete"){s.onreadystatechange=null;vlf=1;cb();}};}else{s.onload=function(){vlf=1;cb();};}        i.getElementsByTagName("head")[0].appendChild(s);    };}    vsl(l+'loader.min.js',function(){if(!vli){var vlc=v[c][vl];vli=new vlc();}vli.loadScript(l+'player.min.js',function(){var vec=v[d][ve];t=new vec();t.run(a);});});})(window, document, 'Vidalytics', 'vidalytics_embed_Q_oHPhpvxpWzBtUf', 'https://fast.vidalytics.com/embeds/GEdWcqBF/Q_oHPhpvxpWzBtUf/');</script>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CTA · the $1 SPRK VIP checkout on Whop ──
+           A plain link: it works with no script. The script at the bottom
+           only adds the lead's name to the label. -->
+      <div class="dq__actions rise d2" id="dq-actions">
+        <a class="cta cta--glow cta--lg dq__cta" href="https://whop.com/checkout/plan_LnFEQd4lFVbug">
+          <span class="cta__label" data-claim-label>Claim one time promo</span>
+          <span class="cta__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <p class="dq__hook rise d3">
+        <span class="dq__arrow" aria-hidden="true">↓</span>Judge us on our losers... because we have none<span class="dq__arrow" aria-hidden="true">↓</span>
+      </p>
+    </header>
+
+    <!-- ─── member wins (the same cards as /slp) ───────────────── -->
+    <section class="dq__wins" aria-label="Member wins">
+      <div class="wins__marquee">
+        <div class="wins__track" id="wins-track">
+          <div class="win-card"><img src="/images/wins/flex-01.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-02.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-03.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-04.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-05.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-06.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-07.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-08.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-09.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-10.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-11.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-12.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-13.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-14.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-15.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-16.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-17.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-18.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-19.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-20.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-21.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-22.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-23.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-24.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-25.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-26.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-27.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-28.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-29.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-30.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-31.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-32.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-33.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+          <div class="win-card"><img src="/images/wins/flex-34.jpg" alt="SPRK Network member win" loading="lazy" decoding="async" /></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─── footer ─────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <!-- Earnings disclaimer: the page shows member wins, so it needs one.
+           Do not remove it without replacing it. -->
+      <section class="footer__disclaimer" aria-labelledby="disclaimer-h">
+        <h2 class="footer__disclaimer-h" id="disclaimer-h">Disclaimer</h2>
+        <p>
+          Results are not typical and are not guaranteed. Any figures shown are
+          individual outcomes and depend on effort, consistency, and factors
+          outside our control. Nothing on this page is a promise of earnings.
+        </p>
+      </section>
+      <div class="footer__meta">
+        <div class="footer__brand">
+          <img src="/images/Sprknetwork.png" alt="" />
+          <span>SPRK Network</span>
+        </div>
+        <p class="footer__line">&copy; <span id="year"></span> SPRK Network. All rights reserved.</p>
+        <ul class="footer__links" role="list">
+          <li><a href="/privacy-policy/">Privacy Policy</a></li>
+          <li><a href="/terms-of-service/">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ─── sticky CTA · once the hero button is scrolled past ──── -->
+  <div class="stickybar" data-state="hidden" aria-hidden="true">
+    <a class="cta cta--glow dq__cta" href="https://whop.com/checkout/plan_LnFEQd4lFVbug" tabindex="-1">
+      <span class="cta__label" data-claim-label>Claim one time promo</span>
+      <span class="cta__arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <!-- Shared behaviour: footer year and the wins marquee loop. Its own
+       sticky-bar block bails here (it needs .stage__actions); this page
+       drives the bar below, as /slp does. -->
+  <script src="/script.js" defer></script>
+
+  <!-- ═══ Personalisation + sticky bar ═════════════════════════
+       Writes the name the head script captured into the heading and both
+       buttons via textContent, never innerHTML. The value arrives in a URL
+       and is treated as hostile. Same cleaning as /welcome.
+  ══════════════════════════════════════════════════════════════ -->
+  <script>
+  (function () {
+    var MAX = 28;
+
+    function cleanName(raw) {
+      /* Angle brackets mean markup or an injection attempt, not a name.
+         Drop the whole value rather than show the leftovers. */
+      if (/[<>]/.test(raw)) return '';
+
+      /* Fold typographic punctuation to ASCII first (iOS turns ' into U+2019,
+         which would make O’Brien into Obrien). */
+      raw = raw.replace(/[‘’ʼ′]/g, "'")
+               .replace(/[‐‑‒–—−]/g, '-');
+
+      /* new RegExp, not literals: an unsupported \p{...} in a literal is a
+         parse-time error that kills the whole script; the constructor throws
+         at run time, which is catchable. */
+      var allow, boundary, hasLetter;
+      try {
+        allow     = new RegExp("[^\\p{L}\\p{M}\\s'\\-]", 'gu');
+        boundary  = new RegExp("(^|[\\s'\\-])(\\p{L})", 'gu');
+        hasLetter = new RegExp("\\p{L}", 'u');
+      } catch (e) {
+        allow     = /[^A-Za-zÀ-ɏ\s'\-]/g;
+        boundary  = /(^|[\s'\-])([A-Za-zÀ-ɏ])/g;
+        hasLetter = /[A-Za-zÀ-ɏ]/;
+      }
+
+      var cleaned = raw.replace(allow, '').replace(/\s+/g, ' ').trim();
+      /* Cap by code point, not UTF-16 unit, so a letter is never halved. */
+      cleaned = Array.from(cleaned).slice(0, MAX).join('');
+      cleaned = cleaned.replace(/^[\s'\-]+|[\s'\-]+$/g, '');
+      /* "---" or "555-1234" is not a name: show the no-name page. */
+      if (!hasLetter.test(cleaned)) return '';
+
+      /* Title-case only a token that is all lower or all upper, so CARYN
+         becomes Caryn but DeShawn and McDonald keep their capitals. */
+      return cleaned.split(' ').map(function (tok) {
+        var t = (tok === tok.toLowerCase() || tok === tok.toUpperCase()) ? tok.toLowerCase() : tok;
+        return t.replace(boundary, function (m, sep, ch) { return sep + ch.toUpperCase(); });
+      }).join(' ');
+    }
+
+    var raw = '';
+    try {
+      raw = (typeof window.__sprkName === 'string' && window.__sprkName) ||
+            new URLSearchParams(window.location.search).get('n') || '';
+    } catch (e) { raw = ''; }
+
+    var name = cleanName(String(raw));
+    if (name) {
+      var greeting = document.getElementById('dq-greeting');
+      if (greeting) greeting.textContent = 'Welcome, ' + name;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-claim-label]'), function (el) {
+        el.textContent = 'Claim one time promo, ' + name;
+      });
+    }
+
+    // ── Sticky bar: shown once the hero button is above the viewport ──
+    //    Hidden via transform, so focus and a11y are handled by hand.
+    var actions    = document.getElementById('dq-actions');
+    var stickybar  = document.querySelector('.stickybar');
+    var stickyLink = stickybar ? stickybar.querySelector('a') : null;
+
+    function setSticky(shown) {
+      if (!stickybar) return;
+      if ((stickybar.getAttribute('data-state') === 'shown') === shown) return;
+      if (!shown && stickybar.contains(document.activeElement)) document.activeElement.blur();
+      stickybar.setAttribute('data-state', shown ? 'shown' : 'hidden');
+      stickybar.setAttribute('aria-hidden', shown ? 'false' : 'true');
+      if (stickyLink) stickyLink.tabIndex = shown ? 0 : -1;
+    }
+
+    function syncSticky() {
+      if (!stickybar || !actions) return;
+      setSticky(actions.getBoundingClientRect().bottom < 0);
+    }
+
+    syncSticky();
+    window.addEventListener('scroll', syncSticky, { passive: true });
+    window.addEventListener('resize', syncSticky, { passive: true });
+  })();
+  </script>
+
+</body>
+</html>
