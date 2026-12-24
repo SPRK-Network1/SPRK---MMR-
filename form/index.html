@@ -86,7 +86,7 @@
         <div class="apply__failed" role="alert">
           <p class="apply__failed-h">The form didn't load</p>
           <p class="apply__failed-p">Your connection or an extension may be blocking it.</p>
-          <a class="cta cta--glow" id="failed-link" href="https://form.typeform.com/to/csiL88ZN">
+          <a class="cta cta--glow" id="failed-link" href="https://form.typeform.com/to/Z4tVuE1O">
             <span class="cta__label">Open the application</span>
             <span class="cta__arrow" aria-hidden="true">→</span>
           </a>
@@ -127,12 +127,12 @@
     <noscript>
       <p class="apply__fallback">
         This form needs JavaScript.
-        <a href="https://form.typeform.com/to/csiL88ZN">Open the application directly</a>.
+        <a href="https://form.typeform.com/to/Z4tVuE1O">Open the application directly</a>.
       </p>
     </noscript>
     <p class="apply__fallback" id="fallback" hidden>
       Trouble loading the form?
-      <a id="fallback-link" href="https://form.typeform.com/to/csiL88ZN">Open it in a new tab</a>.
+      <a id="fallback-link" href="https://form.typeform.com/to/Z4tVuE1O">Open it in a new tab</a>.
     </p>
     <!-- Below the form on purpose: it explains the lock to anyone who goes
          looking for the reason, without sitting between the visitor and the
@@ -150,7 +150,7 @@
   ══════════════════════════════════════════════════════════════ -->
   <script>
   (function () {
-    var FORM_ID  = 'csiL88ZN';
+    var FORM_ID  = 'Z4tVuE1O';
     var TYPEFORM = 'https://form.typeform.com/to/' + FORM_ID;
     var STORE    = 'sprk_attr';
     // ── The Discord invite · the ONE place this URL lives ────────────
@@ -185,18 +185,69 @@
     // reached /form directly.
     attr.event_id = incoming.get('event_id') || saved.event_id ||
       ('lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
+    // One lead_id per browser, kept across visits. Fills the form's lead_id
+    // hidden field so a lead can be tied back to its visits. Never read from
+    // the URL: a shared link would hand every visitor the same id.
+    var LEAD_KEY = 'sprk_lead_id';
+    var LEAD_RE  = /^[A-Za-z0-9_-]{8,64}$/;
+    var leadId   = '';
+    try { leadId = localStorage.getItem(LEAD_KEY) || ''; } catch (e) {}
+    if (!LEAD_RE.test(leadId)) {
+      leadId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : 'lid_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+    }
+    try { localStorage.setItem(LEAD_KEY, leadId); } catch (e) {}
+    attr.lead_id = leadId;
     try { sessionStorage.setItem(STORE, JSON.stringify(attr)); } catch (e) {}
+    // A visit that carries no tags of its own (no utm_* value, no campaign,
+    // ad set or ad id, no fbclid, in the URL or saved) came from the website
+    // itself. Those applications get website tags, with the button that was
+    // clicked as utm_content. A tagged visit is never touched. The defaults
+    // are added to the hidden fields only and never saved, so they cannot
+    // follow the visitor to another page as if they were real ad tags.
+    var TAG_KEYS = [
+      'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+      'campaign_id', 'adset_id', 'ad_id', 'fbclid'
+    ];
+    function hasOwnTags() {
+      return TAG_KEYS.some(function (key) { return !!attr[key]; });
+    }
+    function tagValue(value) {
+      return String(value || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '').slice(0, 64);
+    }
     function buildHidden() {
       var out = {};
       Object.keys(attr).forEach(function (key) { if (attr[key]) out[key] = attr[key]; });
       var fbp = readCookie('_fbp');
-      var fbc = readCookie('_fbc') || incoming.get('fbc') || '';
-      // Meta writes _fbc asynchronously and only when fbclid is present. If it
-      // has not landed, build a valid one by hand: fb.1.<timestamp_ms>.<fbclid>
-      if (!fbc && attr.fbclid) fbc = 'fb.1.' + Date.now() + '.' + attr.fbclid;
+      // fbc: an fbclid this visit carries wins over an older one. The _fbc
+      // cookie lasts about 90 days, so a returning visitor can still hold the
+      // previous click's id in it. Order:
+      //   1. with an fbclid: the _fbc cookie, or an fbc passed in this page's
+      //      URL, only when it contains that same fbclid; otherwise build one
+      //   2. with no fbclid: the _fbc cookie, then an fbc passed in the URL
+      var cookieFbc = readCookie('_fbc');
+      var urlFbc = incoming.get('fbc') || '';
+      var fbc = '';
+      if (attr.fbclid) {
+        if (cookieFbc && cookieFbc.indexOf(attr.fbclid) !== -1) fbc = cookieFbc;
+        else if (urlFbc && urlFbc.indexOf(attr.fbclid) !== -1) fbc = urlFbc;
+        // Meta writes _fbc asynchronously and only when fbclid is present. If it
+        // has not landed, build a valid one by hand: fb.1.<timestamp_ms>.<fbclid>
+        else fbc = 'fb.1.' + Date.now() + '.' + attr.fbclid;
+      } else {
+        fbc = cookieFbc || urlFbc;
+      }
       if (fbp) out.fbp = fbp;
       if (fbc) out.fbc = fbc;
       if (!out.cta_source) out.cta_source = 'form_page';
+      if (!hasOwnTags()) {
+        out.utm_source   = 'website';
+        out.utm_medium   = 'apply';
+        out.utm_campaign = 'sprknetwork_com';
+        out.utm_content  = tagValue(out.cta_source) || 'form_page';
+      }
       return out;
     }
     function fallbackUrl() {
@@ -383,7 +434,7 @@
         'color:#E5D19A;font:11px/1.5 ui-monospace,SFMono-Regular,monospace';
       var EXPECTED = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content',
                       'campaign_id','adset_id','ad_id','fbclid','fbp','fbc',
-                      'event_id','cta_source'];
+                      'event_id','lead_id','cta_source'];
       var render = function () {
         var data = buildHidden();
         box.textContent = '/form attribution debug\n' +
