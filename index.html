@@ -485,6 +485,180 @@
 
   <script src="script.js" defer></script>
 
+  <!-- ═══ Where this visitor came from ═════════════════════════
+       The same block, word for word, on /, /slp and /form: change all three
+       together. It is inline on purpose. A separate file is one more request
+       that can fail, and the tags would be lost with it.
+
+       On its own, a page keeps the tags for one tab only. This remembers them
+       in the browser, so a visitor who taps an ad, leaves, and comes back
+       later without the ad link still carries that ad's tags.
+         · An ad beats any other link, and between two ads the link opened
+           last wins. After that: a tagged link from outside, then our own
+           buttons
+         · A visit with no tags is described by the app or site it came from,
+           for example instagram / untagged
+         · Always one whole set of tags, never a mix: one link's utm values
+           next to another link's ad id would name an ad nobody tapped
+         · Kept for 90 days, like Meta's own click cookie, unless the browser
+           clears it sooner. Stored: the tags (or that app or site), the last
+           fbclid, and when each arrived
+         · The tab itself saves only the tags of links opened in it. Saved
+           there, a remembered ad would outlive a newer one, and a page that
+           fills its gaps from the tab would mix it with another link's tags
+       If anything in here fails it returns null, and the page reads the tags
+       from its own address and tab, as it did before.
+  ══════════════════════════════════════════════════════════════ -->
+  <script>
+  window.sprkSource = function (params, tab) {
+    var STORE_KEY = 'sprk_source';
+    var DAY       = 24 * 60 * 60 * 1000;
+    var MAX_AGE   = 90 * DAY;
+    // Longer than any real name. A broken link must not follow a visitor
+    // around for 90 days.
+    var MAX_LENGTH = 500;
+    var TAGS = [
+      'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+      'campaign_id', 'adset_id', 'ad_id'
+    ];
+    // name · what its in-app browser calls itself · its own addresses
+    var PLACES = [
+      ['instagram', /Instagram/, /(^|\.)instagram\.com$/],
+      ['facebook', /FBAN|FBAV|FB_IAB/, /(^|\.)(facebook|messenger)\.com$/],
+      ['tiktok', /TikTok|musical_ly|BytedanceWebview/, /(^|\.)tiktok\.com$/],
+      ['youtube', null, /(^|\.)youtube\.com$|^youtu\.be$/],
+      ['google', null, /(^|\.)google\.[a-z.]{2,6}$/],
+      ['x', null, /^t\.co$|(^|\.)(twitter|x)\.com$/]
+    ];
+    var now = Date.now();
+
+    // The tags found in one place as one set, or null when it has none.
+    function setFrom(get) {
+      var set = {};
+      var found = false;
+      TAGS.forEach(function (key) {
+        var value = get(key);
+        if (value && typeof value === 'string' && value.length <= MAX_LENGTH) {
+          set[key] = value;
+          found = true;
+        }
+      });
+      return found ? set : null;
+    }
+
+    // 4 an ad · 3 a tagged link from outside · 2 one of our own buttons ·
+    // 1 no tags, only the app or site is known · 0 nothing
+    function rank(set) {
+      if (!set) return 0;
+      if (set.ad_id || set.adset_id || set.campaign_id ||
+          /^(paid|cp[acmv]|ppc|ads?$)/i.test(set.utm_medium || '')) return 4;
+      if (set.utm_medium === 'untagged') return 1;
+      return set.utm_source === 'website' ? 2 : 3;
+    }
+
+    function same(a, b) {
+      return TAGS.every(function (key) { return (a[key] || '') === (b[key] || ''); });
+    }
+
+    // The second half is for a device whose clock was ahead when it saved:
+    // without it that visit would be kept long past its 90 days.
+    function fresh(time) {
+      return typeof time === 'number' && now - time < MAX_AGE && time - now < DAY;
+    }
+
+    function read() {
+      var kept = {};
+      var raw = {};
+      try { raw = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) {}
+      if (raw.tags && fresh(raw.time)) {
+        kept.tags = setFrom(function (key) { return raw.tags[key]; });
+        kept.time = raw.time;
+      }
+      if (raw.click && raw.click.id && typeof raw.click.id === 'string' && fresh(raw.click.time)) {
+        kept.click = { id: raw.click.id, time: raw.click.time };
+      }
+      return kept;
+    }
+
+    // The app or site behind a visit without tags, or '' when the browser does
+    // not say. Our own pages are not a source.
+    function cameFrom(clicked) {
+      var host = '';
+      try { host = new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) {}
+      if (host === window.location.hostname.replace(/^www\./, '') ||
+          /(^|\.)sprknetwork\.(com|app)$/.test(host)) host = '';
+      for (var i = 0; i < PLACES.length; i++) {
+        if ((PLACES[i][1] && PLACES[i][1].test(navigator.userAgent)) || PLACES[i][2].test(host)) {
+          return PLACES[i][0];
+        }
+      }
+      // An fbclid is only ever added by Meta's own apps.
+      return clicked ? 'meta' : host.replace(/[^a-z0-9]+/g, '_').slice(0, 64);
+    }
+
+    try {
+      var kept     = read();
+      // Links between our own pages carry the visit's event_id. Tags handed
+      // over that way are used, but they are not a new tap: by now this browser
+      // may remember a later one, or a friend was sent the copied link.
+      var handed   = !!params.get('event_id');
+      var clickId  = params.get('fbclid') || '';
+      var newClick = !!clickId && clickId.length <= MAX_LENGTH && !handed &&
+                     !(kept.click && kept.click.id === clickId);
+      var inUrl    = setFrom(function (key) { return params.get(key); });
+      var inTab    = setFrom(function (key) { return tab && tab[key]; });
+      var own      = inUrl || inTab;
+      var changed  = newClick;
+
+      if (newClick) kept.click = { id: clickId, time: now };
+
+      // This tab can know more than the browser remembers, for example when
+      // the browser refuses to store anything beyond the tab.
+      if (rank(inTab) > rank(kept.tags)) {
+        kept.tags = inTab;
+        kept.time = now;
+        changed = true;
+      }
+
+      if (inUrl && !handed && rank(inUrl) >= rank(kept.tags)) {
+        // The same tags again (a reload) keep the time they first arrived.
+        if (newClick || !kept.tags || !same(inUrl, kept.tags)) {
+          kept.tags = inUrl;
+          kept.time = now;
+          changed = true;
+        }
+      } else if (!own && rank(kept.tags) <= 1) {
+        // An fbclid seen before says nothing new about where this visit is
+        // from, unless it is all there is.
+        var place = cameFrom(kept.tags ? newClick : clickId || (tab && tab.fbclid));
+        if (place) {
+          kept.tags = { utm_source: place, utm_medium: 'untagged' };
+          kept.time = now;
+          changed = true;
+        }
+      }
+      if (changed) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(kept)); } catch (e) {}
+      }
+
+      var best = own && rank(own) >= rank(kept.tags) ? own : kept.tags;
+      var real = rank(best) > 1;
+      return {
+        // for the form: the tags of a link they used, now or earlier
+        tags:  real ? best : {},
+        // for the tab to save: only from links opened in this tab
+        tab:   (rank(inUrl) >= rank(inTab) ? inUrl : inTab) || {},
+        // without any tags: the app or site they came from
+        label: !real && best ? best.utm_source || '' : '',
+        click: kept.click || null
+      };
+    } catch (e) {
+      return null;
+    }
+  };
+  </script>
+  <!-- ═══ End where this visitor came from ═════════════════════ -->
+
   <!-- ═══ Attribution passthrough → Typeform ═══════════════════
        Carries ad parameters and Meta's browser cookies from this page
        into the Typeform hidden fields, so n8n can store them on the
@@ -505,6 +679,7 @@
       'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
       'campaign_id', 'adset_id', 'ad_id', 'fbclid'
     ];
+    var TAG_KEYS = KEYS.filter(function (key) { return key !== 'fbclid'; });
 
     function readCookie(name) {
       var match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
@@ -524,11 +699,40 @@
       if (value) attr[key] = value;
     });
 
+    // ── 1b · What this browser remembers (block above) ───────────────
+    //    Replaces the tags as one whole set: first with this tab's own, which
+    //    are saved below, then with the ones the form gets. fbclid is left
+    //    alone: it is always the click of this visit.
+    var source = typeof window.sprkSource === 'function' ? window.sprkSource(incoming, saved) : null;
+    function useTags(set) {
+      TAG_KEYS.forEach(function (key) {
+        delete attr[key];
+        if (set[key]) attr[key] = set[key];
+      });
+    }
+    if (source) useTags(source.tab);
+
+    // fb.1.<time of the click>.<fbclid>, with the time this browser remembers
+    // when it is the last click it knows.
+    function buildFbc(id) {
+      var click = source && source.click;
+      return 'fb.1.' + (click && click.id === id ? click.time : Date.now()) + '.' + id;
+    }
+    // For a visit without an fbclid: the one Meta's cookie holds, unless this
+    // browser remembers a later click. Some browsers drop the cookie within a
+    // day, and a visitor who leaves quickly never gets it.
+    function lastFbc(found) {
+      var click = source && source.click;
+      if (!click || found.indexOf(click.id) !== -1) return found;
+      return Number(found.split('.')[2]) >= click.time ? found : buildFbc(click.id);
+    }
+
     // ── 2 · One event_id per visit, stable across reloads ────────────
     attr.event_id = saved.event_id ||
       ('lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10));
 
     try { sessionStorage.setItem(STORE, JSON.stringify(attr)); } catch (e) {}
+    if (source) useTags(source.tags);
 
     // Where the fbc we are sending came from. Surfaced in the debug panel
     // only — the whole class of bug below is invisible without it.
@@ -562,7 +766,8 @@
       //    2. prefer the cookie only when it belongs to that same click, so
       //       Meta's own creation timestamp is used wherever possible
       //    3. otherwise build one: fb.1.<timestamp_ms>.<fbclid>
-      //    4. with no fbclid at all, the cookie is all there is
+      //    4. with no fbclid at all: the cookie, or the click this browser
+      //       remembers when that one is later
       //
       //  Do not "simplify" this back to reading the cookie first.
       var fbc = '';
@@ -572,12 +777,13 @@
           fbc = cookieFbc;
           fbcSource = 'cookie (matches this click)';
         } else {
-          fbc = 'fb.1.' + Date.now() + '.' + attr.fbclid;
+          fbc = buildFbc(attr.fbclid);
           fbcSource = cookieFbc ? 'built (cookie was stale)' : 'built (no cookie yet)';
         }
       } else {
-        fbc = readCookie('_fbc') || '';
-        fbcSource = fbc ? 'cookie (no fbclid in url)' : 'none';
+        var held = readCookie('_fbc') || '';
+        fbc = lastFbc(held);
+        fbcSource = !fbc ? 'none' : (fbc === held ? 'cookie (no fbclid in url)' : 'remembered click');
       }
 
       if (fbp) out.set('fbp', fbp);
