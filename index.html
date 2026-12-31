@@ -894,7 +894,10 @@
         var ticks = 0;
         var poll = setInterval(function () {
           render();
-          if (++ticks > 10 || window.fbq) clearInterval(poll);
+          // Not `|| window.fbq`: the snippet in <head> defines that at once, so
+          // the panel stopped after 0.6 seconds and called fields empty that
+          // arrive a moment later, like Meta's two cookies.
+          if (++ticks > 10) clearInterval(poll);
         }, 600);
         document.body.appendChild(box);
       });

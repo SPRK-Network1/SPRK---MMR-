@@ -251,6 +251,7 @@ export const PAGES = {
     },
     asks: [FONTS, VIDEO, META],
     pixel: PAGE_VIEW,
+    panel: { lead_id: null }, // is added on /form
     click: [CLICK('SPRK Get Started'), ...PAGE_VIEW, FORM_READY],
     shared: true, // has a preview when somebody sends the link in a chat
     controls: HOMEPAGE_CONTROLS,

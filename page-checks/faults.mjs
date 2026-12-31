@@ -145,8 +145,8 @@ export const FAULTS = [
   // ── What Meta is told, and the check panel ──
   { name: 'the press of a button is reported under another name', edits: everywhere(['/', '/slp', ...FUNNELS], `window.fbq('trackCustom', 'ClickButton', {`, `window.fbq('trackCustom', 'ClickedButton', {`),
     red: rows(['/', '/slp', ...FUNNELS], [PRESS], /trackCustom ClickedButton/) },
-  { name: 'the check panel stops after its first look', edits: [...everywhere(['/slp', ...FUNNELS], 'if (++ticks > 10) clearInterval(poll);', 'if (++ticks > 10 || window.fbq) clearInterval(poll);'), edit('/form', 'var t = 0, poll = setInterval(function () { render(); if (++t > 10) clearInterval(poll); }, 600);', '')],
-    red: rows(['/slp', '/form', ...FUNNELS], ['the check panel'], /fbp is missing/) },
+  { name: 'the check panel stops after its first look', edits: [...everywhere(['/', '/slp', ...FUNNELS], 'if (++ticks > 10) clearInterval(poll);', 'if (++ticks > 10 || window.fbq) clearInterval(poll);'), edit('/form', 'var t = 0, poll = setInterval(function () { render(); if (++t > 10) clearInterval(poll); }, 600);', '')],
+    red: rows(['/', '/slp', '/form', ...FUNNELS], ['the check panel'], /fbp is missing/) },
   { name: 'the check panel of the trial copy hides the ad\'s number', edits: [edit('/test', 'var v = data[k];', `var v = k === 'ad_id' ? '' : data[k];`)],
     red: [['/test', 'the check panel', /ad_id is missing/]] },
   { name: 'the Lead loses the number that Meta matches it by', edits: everywhere(['/slp', '/form'], '{ eventID: hidden.event_id }', '{}'),
