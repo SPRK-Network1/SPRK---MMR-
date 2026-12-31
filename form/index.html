@@ -642,7 +642,7 @@
     // waits above can consume up to 7s of their own before mount() even runs.
     setTimeout(function () {
       if (skeleton && skeleton.getAttribute('data-state') !== 'ready') showFallback('ready_timeout');
-    }, 14000);
+    }, 15000); // a second more than on /slp: only this page waits for the cookie
     // ?debug=1 — what would be sent
     if (incoming.get('debug') === '1') {
       var box = document.createElement('pre');

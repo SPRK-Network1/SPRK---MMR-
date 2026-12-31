@@ -1,6 +1,6 @@
 // Checks that only read the files. They find what a browser can't see: that one of several copies was changed alone.
 import { HOME } from './browser.mjs';
-import { AD_MEMORY, ALSO_SERVED, PAGES, TWINS, UNTOUCHED, addressOf, masked } from './table.mjs';
+import { AD_MEMORY, ALSO_SERVED, KEPT_OFF, PAGES, ROOT, TWINS, UNTOUCHED, addressOf, masked } from './table.mjs';
 
 const same = (a, b) => a.length === b.length && a.every((line, i) => line === b[i]);
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
@@ -32,6 +32,16 @@ export function fileChecks(site) {
       ...Object.keys(more).filter(key => key !== '$schema').map(key => `vercel.json has "${key}", which these checks don't know: site.mjs has to learn it first`),
       ...known.filter(([address, page]) => (site.serve(address) || {}).file !== PAGES[page].file).map(([address, page]) => `${address} no longer opens ${page}`),
       ...rewrites.map(rule => rule.source.replace(':name', 'name')).filter(address => !known.some(([one]) => one === address)).map(address => `${address} is new and not in the table`),
+    ];
+  });
+
+  // ── What lies beside the pages ──
+  check('all pages', 'nothing in the root takes a page off the live site, or answers in its place', () => {
+    const known = [...ROOT, ...Object.values(PAGES).map(page => page.file.split('/')[0])];
+    return [
+      ...site.inRoot.filter(name => !known.includes(name)).map(name => `${name} is new in the root and not in the table: once git holds it, it could change what the live site serves`),
+      ...site.keptOff.filter(line => !KEPT_OFF.includes(line)).map(line => `.vercelignore keeps "${line}" off the live site, the table doesn't know that`),
+      ...KEPT_OFF.filter(line => !site.keptOff.includes(line)).map(line => `.vercelignore no longer keeps ${line} off the live site`),
     ];
   });
 

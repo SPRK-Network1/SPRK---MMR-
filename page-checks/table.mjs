@@ -56,6 +56,14 @@ export const ALSO_SERVED = {
   '/one-dollar-offer': '/special', '/one-dollar-offer-name': '/special',
 };
 
+// What lies in the root of the repository beside the folders of the pages. The live site is made from it, and a new name
+// there can change all of it: with a folder "public" only that folder is served, a package.json can start a build, and a
+// middleware answers before the pages do.
+export const ROOT = ['docs', 'images', 'page-checks', 'script.js', 'styles.css', 'tokens.css', 'vercel.json'];
+
+// What .vercelignore keeps off the live site. With the name of a page in it, that page would be gone there.
+export const KEPT_OFF = ['page-checks', 'docs'];
+
 // ── The links people come with ──────────────────────────────────────────────────────────────────────────────────
 
 // The two texts for "URL parameters" in the ads manager. Meta fills in the {{…}} when somebody taps the ad.

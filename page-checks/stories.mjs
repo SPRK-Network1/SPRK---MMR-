@@ -17,8 +17,8 @@ const TAGS = Object.keys(adTags(1));
 const tagsOf = fields => Object.fromEntries(TAGS.filter(key => key in fields).map(key => [key, fields[key]]));
 const memory = tab => tab.ask(`(function () { try { return JSON.parse(localStorage.getItem('sprk_source')); } catch (e) { return null; } })()`);
 
-// The page's own clock, in seconds since it was opened.
-const secondsOpen = async tab => Math.round(await tab.ask('performance.now()') / 100) / 10;
+// Seconds since the page was there, by its own clock. Its timers start right before that.
+const secondsOpen = async tab => Math.round(await tab.ask('Date.now() - performance.timing.domContentLoadedEventStart') / 100) / 10;
 
 // What the form is handed in this tab. /slp opens it on a press, /form by itself.
 async function form(tab, button = 'slp_hero') {
@@ -68,17 +68,30 @@ export const storyChecks = () => [
     if (left) tags('and gets the ad', read(left).fields, adTags(1));
     say('Meta hears FormEmbedFailed', tab.pixel.some(call => call[1] === 'FormEmbedFailed' && call[2].reason === 'ready_timeout'));
   }),
-  story('/form', 'the form never gets ready: after 14 seconds a link to its own page appears', async ({ visitor, say, tags }) => {
+  story('/form', 'the form never gets ready: after 15 seconds a link to its own page appears', async ({ visitor, say, tags }) => {
     const tab = await (await visitor()).open('/form?' + adLink(1, 'CLICKone1'), { typeform: 'never ready' });
-    const shown = await until(() => tab.ask(`document.getElementById('failed-link').checkVisibility()`), 17000);
+    const shown = await until(() => tab.ask(`document.getElementById('failed-link').checkVisibility()`), 18000);
     const after = await secondsOpen(tab);
     say('the link appears', shown);
-    say('and not before the form had its 14 seconds', after >= 14, `${after} seconds`);
+    say('and not before the form had its 15 seconds', after > 14.5, `${after} seconds`);
     say('the form is made only once', tab.forms.length === 1, tab.forms.length);
     const link = read(await tab.ask(`document.getElementById('failed-link').href`));
     say('it leads to the form\'s own page', link.to.endsWith('/to/' + FORM), link.to);
     tags('and carries the ad', link.fields, adTags(1));
     say('Meta hears FormEmbedFailed', tab.pixel.some(call => call[1] === 'FormEmbedFailed' && call[2].reason === 'ready_timeout'));
+  }),
+  story('/slp', 'a form that works stays open, also after those 14 seconds', async ({ visitor, say }) => {
+    const tab = await (await visitor()).open('/slp?' + adLink(1, 'CLICKone1'));
+    await form(tab);
+    const left = await until(() => tab.left[0], 17000);
+    say('the page stays where it is', !left, left);
+  }),
+  story('/form', 'a form that works stays, also after those 15 seconds', async ({ visitor, say }) => {
+    const tab = await (await visitor()).open('/form?' + adLink(1, 'CLICKone1'));
+    await form(tab);
+    say('the page doesn\'t call it broken', !await until(() => tab.ask(`document.getElementById('failed-link').checkVisibility()`), 18000));
+    say('the form is still there', await tab.ask(`!!document.getElementById('stand-in-form')`));
+    say('and nobody is sent away', !tab.left.length, tab.left[0]);
   }),
   story('/slp', 'Typeform\'s script hangs: a press waits 4 seconds, then the form\'s own page opens', async ({ visitor, say, tags }) => {
     const tab = await (await visitor()).open('/slp?' + adLink(1, 'CLICKone1'), { typeform: 'hangs' });
@@ -92,7 +105,7 @@ export const storyChecks = () => [
     const shown = await until(() => tab.ask(`document.getElementById('failed-link').checkVisibility()`), 9000);
     const after = await secondsOpen(tab);
     say('the link appears', shown);
-    say('and not before Typeform had its 6 seconds', after >= 6, `${after} seconds`);
+    say('and not before Typeform had its 6 seconds', after > 5.5, `${after} seconds`);
     tags('and carries the ad', read(await tab.ask(`document.getElementById('failed-link').href`)).fields, adTags(1));
   }),
 

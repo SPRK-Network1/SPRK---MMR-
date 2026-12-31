@@ -6,10 +6,10 @@ import { storyChecks } from './stories.mjs';
 import { visitChecks } from './visits.mjs';
 
 const AT_ONCE = Math.max(2, Math.min(8, Math.floor(os.cpus().length / 2)));
-const LONGEST = 60; // seconds. The slowest check waits for 14
+const LONGEST = 60; // seconds. The slowest check waits for 18
 const A_FEW = 10;
 
-// The stories come before the visits: a few of them have to wait for up to 14 seconds.
+// The stories come before the visits: a few of them have to wait for up to 18 seconds.
 export const allChecks = site => [...fileChecks(site), ...storyChecks(), ...visitChecks()];
 export const idOf = check => `${check.page} · ${check.name}`;
 

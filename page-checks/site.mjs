@@ -2,6 +2,7 @@
 //   · /slp and /slp/ both open slp/index.html
 //   · capitals count. A Mac forgives /funnel1, the live site answers it with "not found"
 //   · the addresses in vercel.json that lead to another page's file (/special-<name>, /welcome-<name>)
+//   · what .vercelignore names isn't there
 //
 // A fault can be built in for a run (see faults.mjs). It changes what is read here, never the file itself.
 import fs from 'node:fs';
@@ -34,6 +35,8 @@ function buildIn(text, fault) {
 export function openSite(root, faults = []) {
   const kept = new Map();
   const names = new Set(listFiles(root));
+  // Names with a dot in front are left out above, but these three change what the live site serves.
+  for (const name of ['.vercelignore', '.nowignore', '.vercel/output']) if (fs.existsSync(path.join(root, name))) names.add(name);
   for (const fault of faults) if (fault.newFile) names.add(fault.file);
 
   function read(file) {
@@ -53,6 +56,10 @@ export function openSite(root, faults = []) {
     file: rule.destination.replace(/^\//, ''),
   }));
 
+  // A name in it hides every file and folder of that name. More than names (*, !) isn't read here, but reported (files.mjs).
+  const keptOff = names.has('.vercelignore') ? text('.vercelignore').split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#')) : [];
+  const online = file => file && !file.split('/').some(part => keptOff.includes(part));
+
   // The file behind an address of ours, or null when the live site would answer "not found".
   function find(pathname) {
     let name;
@@ -69,10 +76,12 @@ export function openSite(root, faults = []) {
     root,
     text,
     pages: [...names].filter(name => name.endsWith('.html')).sort(),
+    inRoot: [...new Set([...names].map(name => name.split('/')[0]))].filter(name => name !== '.vercelignore').sort(),
+    keptOff,
     has: name => names.has(name),
     serve(pathname) {
       const file = find(pathname);
-      return file && { file, body: read(file), type: TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream' };
+      return !online(file) ? null : { file, body: read(file), type: TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream' };
     },
     fingerprint: file => createHash('sha256').update(read(file)).digest('hex'),
   };

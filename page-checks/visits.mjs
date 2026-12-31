@@ -128,10 +128,12 @@ async function follow(tab, page, button, visit, fallback = '#failed-link') {
   return { ...readSent(there), ...(times === 1 ? {} : { problem: `the answers are sent ${times} times` }) };
 }
 
-// Whom a page talks to besides those in the table, also after a press. The buttons of some pages lead to /form.
+// Whom a page talks to besides those in the table, also after a press or when the application is sent. The buttons of
+// some pages lead to /form.
 function strangers(tab, page, visit) {
   const known = [...PAGES[page].asks, ...PAGES['/form'].asks, ...(visit.scripts === 'off' ? [META_PICTURE] : [])];
-  return [...tab.asked].filter(address => !known.includes(address) && !ownForm({ to: address })).map(address => `also asks ${address} for something, or sends something there`);
+  const own = address => PAGES[page].typed && ownForm({ to: address }); // two pages send a form of their own
+  return [...tab.asked].filter(address => !known.includes(address) && !own(address)).map(address => `also asks ${address} for something, or sends something there`);
 }
 
 // Opens a page the way this visit goes, in a browser of its own.
@@ -330,7 +332,7 @@ function panelCheck(page) {
 function sentCheck(page) {
   const button = Object.keys(PAGES[page].buttons)[0];
   return {
-    page, name: 'after the application: one Lead for Meta, the thanks, the Discord link',
+    page, name: 'after the application: one Lead for Meta, the thanks, the Discord link, and nobody else hears of it',
     async run(browser, site) {
       return attempt('', () => visitPage(browser, site, page, VISITS[MAIN], async tab => {
         const { fields } = await follow(tab, page, button, {});
@@ -350,6 +352,7 @@ function sentCheck(page) {
           ...(thanks ? [] : ['no thanks appear']),
           ...(after.length && after.every(href => href === DISCORD) ? [] : [`the Discord link leads to ${after.join(', ') || 'nowhere'}`]),
           ...(invited === DISCORD ? [] : [`a press on the Discord button leads to ${invited || 'nowhere'}`]),
+          ...strangers(tab, page, {}),
           ...scriptErrors(tab),
         ];
       }));

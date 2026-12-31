@@ -27,6 +27,8 @@ the last lines say what Chrome's own network log shows. No application is sent, 
 - **Copies stay the same:** the block that remembers the ad on `/`, `/slp` and `/form`, and the twin pages `/Funnel1` and
   `/Funnel2`.
 - **Form and checkout numbers** are the ones in the table, everywhere they stand.
+- **The root of the repository** holds nothing that takes a page off the live site or answers in its place, like a new
+  line in `.vercelignore`, a `package.json`, a middleware or a folder `public`.
 - **The file of `/slp` is untouched.** It only changes when the owner asks for it. The page also uses `styles.css`,
   `tokens.css` and `script.js`: a change there is only noticed when it breaks something these visits see.
 - **A lead's first name** leaves the address before Meta's script could read it, on every link of that kind we send.
@@ -46,6 +48,7 @@ purpose, change its rows in `table.mjs` in the same commit:
 | The block that remembers the ad | All copies change together. That includes `/slp`, so it needs the owner's yes and the new fingerprint |
 | `/Funnel1` or `/Funnel2` | Both have to change, then `asOf` gets the new fingerprints |
 | `/slp`, with the owner's yes | The fingerprint in `UNTOUCHED` |
+| Something new in the root, or in `.vercelignore` | `ROOT` or `KEPT_OFF`, once it is clear that the live site still serves the pages. What git doesn't hold never gets there: move it away instead |
 | An address in `vercel.json` | `ALSO_SERVED`. Forwarding or headers have to be taught to `site.mjs` first |
 
 On a busy computer a healthy page can turn red by luck. So up to ten red checks are run once more, alone, and what was
