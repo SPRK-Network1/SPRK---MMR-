@@ -64,6 +64,16 @@ export const FAULTS = [
   { name: 'Meta\'s script is called before the name has left the address', edits: everywhere(['/special', '/welcome'], '<head>\n', '<head>\n<script async src="https://connect.facebook.net/en_US/fbevents.js"></script>\n'),
     red: rows(['/special', '/welcome'], ['takes the name out of the address'], /could still read the name/) },
 
+  { name: 'every page names the old address when it is shared', edits: [
+    edit('/', 'content="https://www.sprknetwork.com/"', 'content="https://sprk-mmr.vercel.app/"'), edit('/test', 'content="https://www.sprknetwork.com/test"', 'content="https://sprk-mmr.vercel.app/"'),
+    ...FUNNELS.map(page => edit(page, `content="https://www.sprknetwork.com${page}"`, 'content="https://sprk-mmr.vercel.app/"')),
+    ...everywhere(Object.keys(PAGES).filter(page => !PAGES[page].shared), '</title>', '</title><meta property="og:url" content="https://sprk-mmr.vercel.app/" />')],
+    red: rows(Object.keys(PAGES), ['names itself'], /its own address is given as https:\/\/sprk-mmr\.vercel\.app/) },
+  { name: 'shared pages show a picture that isn\'t there', edits: everywhere(['/', '/test', ...FUNNELS], 'content="https://www.sprknetwork.com/images/Sprknetwork.png"', 'content="https://www.sprknetwork.com/images/sprknetwork.png"'),
+    red: rows(['/', '/test', ...FUNNELS], ['names itself'], /the picture is .*, which is not one of this site/) },
+  { name: 'the preview is lost', edits: [edit('/', '<meta property="og:image"', '<meta name="picture"')],
+    red: [['/', 'names itself', /the preview is gone/]] },
+
   // ── A page opens ──
   { name: 'a script on the page breaks', edits: everywhere(['/', '/ID1'], '</body>', '<script>nothingLikeThis();</script></body>'),
     red: rows(['/', '/ID1'], [OPENS], /script error: ReferenceError/) },

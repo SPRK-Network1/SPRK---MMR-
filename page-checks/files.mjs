@@ -103,6 +103,19 @@ export function fileChecks(site) {
     });
   }
 
+  // ── When somebody sends the link in a chat ──
+  // Facebook takes og:url for the page's real address: whoever taps the preview goes there.
+  for (const [page, row] of Object.entries(PAGES)) {
+    check(page, 'names itself, and a picture of this site, when it is shared', () => {
+      const [address, picture] = ['og:url', 'og:image'].map(name => (text(page).match(new RegExp(`property="${name}" content="([^"]*)"`)) || [])[1]);
+      const wrong = [];
+      if (row.shared && !(address && picture)) wrong.push('the preview is gone');
+      if (address && address !== HOME + page) wrong.push(`its own address is given as ${address}, not ${HOME}${page}`);
+      if (picture && !(picture.startsWith(HOME + '/') && site.has(picture.slice(HOME.length + 1)))) wrong.push(`the picture is ${picture}, which is not one of this site`);
+      return wrong;
+    });
+  }
+
   // ── Form and checkout numbers ──
   for (const [page, row] of Object.entries(PAGES)) {
     check(page, 'names only the form and the checkout from the table', () => {

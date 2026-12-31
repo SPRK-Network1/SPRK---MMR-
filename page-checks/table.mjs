@@ -202,6 +202,7 @@ const checkoutPage = (address, checkout) => {
     click: [CLICK(`SPRK ${address.slice(1)}`, { funnel: address.slice(1), placement: 'Instagram_Reels' })],
     clickVisit: 'ad link with an extra placement',
     panel: {},
+    shared: true,
     controls: { 'this page': 9, [checkout.replace('https://', '')]: 6, 'mail': 2, '/privacy-policy/': 1, '/terms-of-service/': 1, 'buttons': 10 },
     names: address === '/Funnel1' ? named(FIRST_MONTH_1, 8) : { ...named(FIRST_MONTH_37, 7), ...named(FIRST_MONTH_1, 1) },
   };
@@ -251,6 +252,7 @@ export const PAGES = {
     asks: [FONTS, VIDEO, META],
     pixel: PAGE_VIEW,
     click: [CLICK('SPRK Get Started'), ...PAGE_VIEW, FORM_READY],
+    shared: true, // has a preview when somebody sends the link in a chat
     controls: HOMEPAGE_CONTROLS,
   },
 
@@ -271,6 +273,7 @@ export const PAGES = {
     asks: [FONTS, VIDEO],
     pixel: [],
     panel: { lead_id: null, fbp: null }, // both are added on /form
+    shared: true,
     controls: HOMEPAGE_CONTROLS,
   },
 
