@@ -583,8 +583,23 @@
       }
       setTimeout(settle, 6000);
     }
-    var hidden = buildHidden();
+    // Typeform takes the fields only once, when the form is made, and Meta's
+    // script writes _fbp only after two downloads. So a visit that begins on
+    // this page waits for that cookie, for a second at most. Nobody else does:
+    // on the page before this one there usually was time enough for it.
+    var hidden = {};
+    var beganHere = !incoming.get('event_id') && !saved.event_id;
+    function whenCookieIsThere(next) {
+      var looks = 0;
+      var began = Date.now();
+      (function look() {
+        // The clock counts too: a tab in the background looks once a second.
+        if (readCookie('_fbp') || ++looks > 10 || Date.now() - began >= 1000) { next(); return; }
+        setTimeout(look, 100);
+      })();
+    }
     function mount() {
+      hidden = buildHidden();
       try {
         window.tf.createWidget(FORM_ID, {
         container: document.getElementById('tf-container'),
@@ -618,10 +633,13 @@
         showFallback('create_threw');
       }
     }
-    whenSdkReady(mount, function () { showFallback('sdk_missing'); });
+    whenSdkReady(function () {
+      if (beganHere) whenCookieIsThere(mount);
+      else mount();
+    }, function () { showFallback('sdk_missing'); });
     // If onReady never fires, the iframe is blocked or wedged — offer the link
     // rather than leaving someone staring at a spinner. Generous, because the
-    // SDK wait above can consume up to 6s of its own before mount() even runs.
+    // waits above can consume up to 7s of their own before mount() even runs.
     setTimeout(function () {
       if (skeleton && skeleton.getAttribute('data-state') !== 'ready') showFallback('ready_timeout');
     }, 14000);
@@ -637,7 +655,9 @@
                       'campaign_id','adset_id','ad_id','fbclid','fbp','fbc',
                       'event_id','lead_id','cta_source'];
       var render = function () {
-        var data = buildHidden();
+        // What the form was handed, once it is made: a cookie that came later is
+        // not in it.
+        var data = hidden.event_id ? hidden : buildHidden();
         box.textContent = '/form attribution debug\n' +
           'form id:    ' + FORM_ID + '\n' +
           'embed SDK:  ' + (window.tf && window.tf.createWidget ? 'loaded' : 'NOT loaded') + '\n' +

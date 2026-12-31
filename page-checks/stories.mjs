@@ -2,7 +2,7 @@
 // Most of these are about the block that remembers the ad on /, /slp and /form.
 //
 // Here Meta's script never writes its two cookies, as it happens in some browsers, unless a story sets one.
-import { until } from './browser.mjs';
+import { sleep, until } from './browser.mjs';
 import { FORM, ad, query } from './table.mjs';
 import { compare, read } from './visits.mjs';
 
@@ -94,6 +94,39 @@ export const storyChecks = () => [
     say('the link appears', shown);
     say('and not before Typeform had its 6 seconds', after >= 6, `${after} seconds`);
     tags('and carries the ad', read(await tab.ask(`document.getElementById('failed-link').href`)).fields, adTags(1));
+  }),
+
+  // ── A visit that begins on /form waits a moment for Meta's cookie ──
+  story('/form', 'Meta\'s cookie comes a moment after Typeform\'s script: the form still gets it', async ({ visitor, say, tags }) => {
+    const now = await form(await (await visitor()).open('/form?' + adLink(1, 'CLICKone1'), { pixel: 'cookies', pixelAfter: 400 }));
+    say('fbp arrives', /^fb\.1\.\d{13}\.\d+$/.test(now.fbp || ''), now.fbp || 'nothing');
+    tags('with the ad', now, adTags(1));
+  }),
+  story('/form', 'Meta\'s cookie comes too late: the form opens without it, and the check panel says so', async ({ visitor, say }) => {
+    const tab = await (await visitor()).open('/form?debug=1&' + adLink(1, 'CLICKone1'), { pixel: 'cookies', pixelAfter: 2500 });
+    const now = await form(tab);
+    say('the form doesn\'t wait that long', !now.fbp, now.fbp);
+    await until(() => tab.ask(`/_fbp=/.test(document.cookie)`), 6000);
+    await sleep(800); // the panel looks again every 0.6 seconds
+    const panel = await tab.ask(`document.querySelector('body > pre').textContent`);
+    say('the panel calls fbp empty, as the form got it', /--\s+fbp\s+\(empty\)/.test(panel), (panel.match(/.*fbp .*/) || [''])[0]);
+  }),
+  story('/form', 'Meta\'s script is blocked: only a visit that begins here waits, and only a second', async ({ visitor, say }) => {
+    const wait = async (who, address, pixel) => { const tab = await who.open(address, { pixel }); await form(tab); return tab.forms[0].after; };
+    const blocked = await wait(await visitor(), '/form', 'refused');
+    say('nobody waits longer', blocked < 2500, `${blocked} ms`);
+    const known = await visitor();
+    await known.glance('/form', { pixel: 'cookies' });
+    const again = await wait(known, '/form', 'cookies');
+    say('who has the cookie doesn\'t wait', again + 500 < blocked, `${again} ms, blocked ${blocked} ms`);
+    const handed = await wait(await visitor(), '/form?cta_source=hero&event_id=lead_1_a', 'refused');
+    say('who comes from the homepage doesn\'t wait', handed + 500 < blocked, `${handed} ms, blocked ${blocked} ms`);
+  }),
+  story('/form', 'in a background tab, where every timer takes a second, the wait ends all the same', async ({ visitor, say }) => {
+    const slow = `(function () { var real = window.setTimeout; window.setTimeout = function (run, ms) { return real.call(window, run, Math.max(ms || 0, 1000)); }; })();`;
+    const tab = await (await visitor()).open('/form', { pixel: 'refused', inject: [slow] });
+    await form(tab);
+    say('after about a second, not after ten', tab.forms[0].after < 4500, `${tab.forms[0].after} ms`);
   }),
 
   // ── The ad is remembered ──

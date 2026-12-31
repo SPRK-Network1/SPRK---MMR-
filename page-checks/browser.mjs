@@ -168,12 +168,12 @@ class Tab {
   on(method, params) {
     if (method === 'Fetch.requestPaused') this.request(params).catch(() => {}); // the tab was closed meanwhile
     if (method === 'Page.loadEventFired') this.loads += 1;
-    if (method === 'Page.domContentEventFired') this.ready += 1;
+    if (method === 'Page.domContentEventFired') { this.ready += 1; this.readyAt = Date.now(); }
     if (method === 'Runtime.bindingCalled') {
       const note = JSON.parse(params.payload);
       if (note.pixel) this.pixel.push(note.pixel);
       if (note.sees) this.sees.push(note.sees);
-      if (note.form) this.forms.push(note.form);
+      if (note.form) this.forms.push({ ...note.form, after: Date.now() - this.readyAt }); // ms after the page was there
     }
     if (method === 'Runtime.exceptionThrown') {
       const e = params.exceptionDetails;

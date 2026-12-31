@@ -306,7 +306,7 @@ function panelCheck(page) {
       for (const key of Object.keys(want)) if (want[key] === null) delete want[key];
       const jar = await browser.jar(site);
       try {
-        const tab = await jar.tab({ pixelAfter: 1500 });
+        const tab = await jar.tab({ pixelAfter: row.waits ? 300 : 1500 });
         return await attempt('', async () => {
           await tab.go(addressOf(page, VISITS[MAIN].link + '&debug=1'));
           let wrong = ['no panel'];

@@ -142,6 +142,21 @@ export const FAULTS = [
   { name: 'pages without such a button send people to a form by themselves', edits: everywhere(['/welcome', '/sprkpillar', '/privacy-policy', '/terms-of-service', '/Waitlist', '/lander556791'], '</title>', `</title><meta http-equiv="refresh" content="0;url=${OLD_FORM}">`),
     red: [...['/welcome', '/sprkpillar', '/privacy-policy', '/terms-of-service'].flatMap(page => rows([page], visitsOf(page), /leads to .*csiL88ZN, the table says nowhere/)), ...rows(['/Waitlist', '/lander556791'], [NO_SCRIPTS], /leads to .*csiL88ZN, the table says nowhere/)] },
 
+  { name: 'the fields of the form are fixed before Meta\'s cookie is there', edits: [edit('/form', 'var hidden = {};', 'var hidden = buildHidden();'), edit('/form', '      hidden = buildHidden();\n      try {', '      try {')],
+    red: [...rows(['/form'], [PAID, COMPUTER, PLACEMENT, BIO, NO_TAGS], /fbp is missing/), ['/form', 'Meta\'s cookie comes a moment', /fbp arrives/], ['/form', 'the check panel', /fbp is missing/]] },
+  { name: 'the form doesn\'t wait for Meta\'s cookie', edits: [edit('/form', 'if (beganHere) whenCookieIsThere(mount);\n      else mount();', 'mount();')],
+    red: [['/form', 'Meta\'s cookie comes a moment', /fbp arrives/]] },
+  { name: 'the form waits ten seconds for a cookie that never comes', edits: [edit('/form', '++looks > 10 || Date.now() - began >= 1000', '++looks > 100')],
+    red: [['/form', 'Meta\'s script is blocked', /nobody waits longer|the form did not open/], ['/form', 'Meta\'s cookie comes too late', /the form doesn't wait that long/]] },
+  { name: 'everybody waits, also who comes from the homepage', edits: [edit('/form', `var beganHere = !incoming.get('event_id') && !saved.event_id;`, 'var beganHere = true;')],
+    red: [['/form', 'Meta\'s script is blocked', /who comes from the homepage doesn't wait/]] },
+  { name: 'everybody waits, also who has the cookie', edits: [edit('/form', `if (readCookie('_fbp') || ++looks`, 'if (++looks')],
+    red: [['/form', 'Meta\'s script is blocked', /who has the cookie doesn't wait/]] },
+  { name: 'the wait counts its looks, but not the time', edits: [edit('/form', ' || Date.now() - began >= 1000', '')],
+    red: [['/form', 'in a background tab', /not after ten|the form did not open/]] },
+  { name: 'the check panel of /form shows a cookie the form never got', edits: [edit('/form', 'var data = hidden.event_id ? hidden : buildHidden();', 'var data = buildHidden();')],
+    red: [['/form', 'Meta\'s cookie comes too late', /the panel calls fbp empty/]] },
+
   // ── What Meta is told, and the check panel ──
   { name: 'the press of a button is reported under another name', edits: everywhere(['/', '/slp', ...FUNNELS], `window.fbq('trackCustom', 'ClickButton', {`, `window.fbq('trackCustom', 'ClickedButton', {`),
     red: rows(['/', '/slp', ...FUNNELS], [PRESS], /trackCustom ClickedButton/) },
